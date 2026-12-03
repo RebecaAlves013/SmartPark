@@ -119,21 +119,35 @@ fun AdminDashboardScreen(
             .fillMaxSize()
             .background(AdminBackground)
             .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            "SmartPark",
-            color = AdminGreen,
-            fontSize = 27.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(AdminGreen)
+                .padding(horizontal = 24.dp, vertical = 20.dp)
+        ) {
+            Text(
+                "SmartPark",
+                color = Color.White,
+                fontSize = 27.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                "Área do Administrador",
+                color = Color.White,
+                fontSize = 16.sp
+            )
+        }
 
-        Text(
-            "Painel do Administrador",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                "Painel do Administrador",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
 
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -188,21 +202,33 @@ fun AdminDashboardScreen(
                 }
             },
             modifier = Modifier.fillMaxWidth(),
-            enabled = !loading
+            enabled = !loading,
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = AdminGreen,
+                contentColor = Color.White
+            )
         ) {
             Text("Atualizar ocupação")
         }
 
         Button(
             onClick = onConfigure,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = AdminGreen,
+                contentColor = Color.White
+            )
         ) {
             Text("Configurar estacionamento")
         }
 
         Button(
             onClick = onManageVehicles,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = AdminGreen,
+                contentColor = Color.White
+            )
         ) {
             Text("Gerenciar todos os veículos")
         }
@@ -242,11 +268,15 @@ fun AdminDashboardScreen(
             )
         }
 
-        OutlinedButton(
-            onClick = onBack,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Voltar")
+            OutlinedButton(
+                onClick = onBack,
+                modifier = Modifier.fillMaxWidth(),
+                colors = androidx.compose.material3.OutlinedButtonDefaults.outlinedButtonColors(
+                    contentColor = AdminGreen
+                )
+            ) {
+                Text("Voltar")
+            }
         }
     }
 }
@@ -341,7 +371,11 @@ private fun VehiclePermissionCard(
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !saving
+                enabled = !saving,
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = AdminGreen,
+                    contentColor = Color.White
+                )
             ) {
                 Text(
                     if (saving) {
