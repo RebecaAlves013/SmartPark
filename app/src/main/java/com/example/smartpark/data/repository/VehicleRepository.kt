@@ -199,6 +199,14 @@ class VehicleRepository(
                 )
             }
 
+            if (!vehicle.isActive) {
+                return Result.failure(
+                    IllegalArgumentException(
+                        "Este veículo está desativado e não pode entrar no estacionamento."
+                    )
+                )
+            }
+
             val authorized = when (parkingType) {
                 "PCD" -> vehicle.usesPcdSpace
                 "Idoso" -> vehicle.usesElderlySpace
