@@ -228,6 +228,16 @@ class VehicleRepository(
                 )
             }
 
+            val openRecord = accessRecordDao.findOpenRecord(normalizedPlate)
+
+            if (openRecord != null) {
+                return Result.failure(
+                    IllegalArgumentException(
+                        "Este veículo já possui uma entrada em aberto."
+                    )
+                )
+            }
+
             val authorized = when (parkingType) {
                 "PCD" -> vehicle.usesPcdSpace
                 "Idoso" -> vehicle.usesElderlySpace
@@ -281,16 +291,6 @@ class VehicleRepository(
                 return Result.failure(
                     IllegalStateException(
                         "Não há vagas disponíveis na categoria $parkingType."
-                    )
-                )
-            }
-
-            val openRecord = accessRecordDao.findOpenRecord(normalizedPlate)
-
-            if (openRecord != null) {
-                return Result.failure(
-                    IllegalArgumentException(
-                        "Este veículo já possui uma entrada em aberto."
                     )
                 )
             }
@@ -521,6 +521,35 @@ class VehicleRepository(
                 return Result.failure(
                     IllegalArgumentException(
                         "A soma das vagas por categoria deve ser igual à capacidade total."
+                    )
+                )
+            }
+
+            val openRecords = accessRecordDao.getAllRecords()
+                .filter { it.exitDateTime == null }
+
+            if (configuration.totalCapacity < openRecords.size) {
+                return Result.failure(
+                    IllegalArgumentException(
+                        "A capacidade total não pode ser menor que a quantidade de veículos atualmente no estacionamento."
+                    )
+                )
+            }
+
+            val occupiedCommon = openRecords.count { it.parkingType == "Comum" }
+            val occupiedPcd = openRecords.count { it.parkingType == "PCD" }
+            val occupiedElderly = openRecords.count { it.parkingType == "Idoso" }
+            val occupiedDirectorate = openRecords.count { it.parkingType == "Diretoria" }
+
+            if (
+                configuration.commonSpaces < occupiedCommon ||
+                configuration.pcdSpaces < occupiedPcd ||
+                configuration.elderlySpaces < occupiedElderly ||
+                configuration.directorateSpaces < occupiedDirectorate
+            ) {
+                return Result.failure(
+                    IllegalArgumentException(
+                        "A quantidade de vagas de uma categoria não pode ser menor que a ocupação atual dessa categoria."
                     )
                 )
             }
