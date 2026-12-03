@@ -56,6 +56,9 @@ fun SmartParkNavigation(repository: VehicleRepository) {
         // ÁREA DO SERVIDOR
 
         "server_home" -> ServerHomeScreen(
+            onBack = {
+                currentScreen = "profiles"
+            },
             onRegisterVehicle = {
                 currentScreen = "register_vehicle"
             },
@@ -305,6 +308,7 @@ private fun ProfileButton(
 
 @Composable
 private fun ServerHomeScreen(
+    onBack: () -> Unit,
     onRegisterVehicle: () -> Unit,
     onTemporaryVehicle: () -> Unit,
     onMyVehicles: () -> Unit
@@ -320,21 +324,47 @@ private fun ServerHomeScreen(
                 .background(SmartParkGreen)
                 .padding(
                     horizontal = 24.dp,
-                    vertical = 28.dp
+                    vertical = 20.dp
                 )
         ) {
-            Text(
-                text = "SmartPark",
-                color = Color.White,
-                fontSize = 27.sp,
-                fontWeight = FontWeight.Bold
-            )
+            androidx.compose.foundation.layout.Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = "SmartPark",
+                        color = Color.White,
+                        fontSize = 27.sp,
+                        fontWeight = FontWeight.Bold
+                    )
 
-            Text(
-                text = "Área do Servidor",
-                color = Color.White,
-                fontSize = 16.sp
-            )
+                    Text(
+                        text = "Área do Servidor",
+                        color = Color.White,
+                        fontSize = 16.sp
+                    )
+                }
+
+                Button(
+                    onClick = onBack,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.White,
+                        contentColor = SmartParkGreen
+                    ),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        horizontal = 12.dp,
+                        vertical = 8.dp
+                    )
+                ) {
+                    Text(
+                        text = "Trocar perfil",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
         }
 
         Column(
