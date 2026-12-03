@@ -5,6 +5,7 @@ import com.example.smartpark.data.dao.VehicleDao
 import com.example.smartpark.data.dao.AccessRecordDao
 import com.example.smartpark.data.entity.VehicleEntity
 import com.example.smartpark.data.entity.AccessRecordEntity
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import com.example.smartpark.data.dao.ParkingConfigurationDao
@@ -82,7 +83,27 @@ class VehicleRepository(
                     )
                 }
 
-                if (end < start) {
+                val startDate = try {
+                    LocalDate.parse(start)
+                } catch (exception: Exception) {
+                    return Result.failure(
+                        IllegalArgumentException(
+                            "A data inicial deve estar no formato AAAA-MM-DD e ser válida."
+                        )
+                    )
+                }
+
+                val endDate = try {
+                    LocalDate.parse(end)
+                } catch (exception: Exception) {
+                    return Result.failure(
+                        IllegalArgumentException(
+                            "A data final deve estar no formato AAAA-MM-DD e ser válida."
+                        )
+                    )
+                }
+
+                if (endDate.isBefore(startDate)) {
                     return Result.failure(
                         IllegalArgumentException(
                             "A data final não pode ser anterior à inicial."
