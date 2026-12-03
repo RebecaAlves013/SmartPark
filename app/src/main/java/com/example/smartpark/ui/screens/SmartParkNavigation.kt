@@ -169,6 +169,14 @@ fun SmartParkNavigation(repository: VehicleRepository) {
             isAdmin = true
         )
 
+        "admin_register_vehicle" -> VehicleRegistrationScreen(
+            repository = repository,
+            initialTemporary = false,
+            onCancel = {
+                currentScreen = "admin_vehicles"
+            }
+        )
+
         "parking_configuration" -> ParkingConfigurationScreen(
             repository = repository,
             onBack = {
