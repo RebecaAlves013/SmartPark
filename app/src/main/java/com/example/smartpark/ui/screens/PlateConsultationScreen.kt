@@ -1,15 +1,13 @@
-
 package com.example.smartpark.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -18,12 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -34,6 +27,7 @@ import java.time.LocalDate
 
 private val PlateGreen = Color(0xFF176B45)
 private val PlateBackground = Color(0xFFF7FAF8)
+private val PlateText = Color(0xFF183B2B)
 
 @Composable
 fun PlateConsultationScreen(
@@ -52,80 +46,121 @@ fun PlateConsultationScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(PlateBackground)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text(
-            text = "Consultar Placa",
-            color = PlateGreen,
-            style = MaterialTheme.typography.headlineMedium
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(PlateGreen)
+                .padding(horizontal = 24.dp, vertical = 24.dp)
+        ) {
+            Text(
+                text = "SmartPark",
+                color = Color.White,
+                style = MaterialTheme.typography.headlineMedium
+            )
+            Text(
+                text = "Área da Portaria",
+                color = Color.White,
+                style = MaterialTheme.typography.bodyLarge
+            )
+        }
 
-        Text(
-            text = "Informe a placa para consultar a situação do veículo.",
-            color = Color(0xFF183B2B)
-        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Text(
+                text = "Consultar placa",
+                color = PlateGreen,
+                style = MaterialTheme.typography.headlineSmall
+            )
+            Text(
+                text = "Informe a placa para consultar os dados e a situação do veículo.",
+                color = PlateText,
+                style = MaterialTheme.typography.bodyMedium
+            )
 
-        OutlinedTextField(
-            value = plate,
-            onValueChange = {
-                plate = it.uppercase()
-                vehicle = null
-                searched = false
-                message = ""
-            },
-            label = { Text("Placa do veículo") },
-            placeholder = { Text("ABC-1234 ou ABC1D23") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
-        )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    OutlinedTextField(
+                        value = plate,
+                        onValueChange = {
+                            plate = it.uppercase()
+                            vehicle = null
+                            searched = false
+                            message = ""
+                        },
+                        label = { Text("Placa do veículo *") },
+                        placeholder = { Text("ABC1D23") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
 
-        Button(
-            onClick = {
-                if (plate.isBlank()) {
-                    message = "Informe uma placa."
-                    vehicle = null
-                    searched = false
-                } else {
-                    isSearching = true
-                    message = ""
+                    Button(
+                        onClick = {
+                            if (plate.isBlank()) {
+                                message = "Informe uma placa."
+                                vehicle = null
+                                searched = false
+                            } else {
+                                isSearching = true
+                                message = ""
 
-                    scope.launch {
-                        vehicle = repository.findVehicleByPlate(plate)
-                        searched = true
+                                scope.launch {
+                                    vehicle = repository.findVehicleByPlate(plate)
+                                    searched = true
 
-                        if (vehicle == null) {
-                            message = "Nenhum veículo encontrado para esta placa."
-                        }
+                                    if (vehicle == null) {
+                                        message = "Nenhum veículo encontrado para esta placa."
+                                    }
 
-                        isSearching = false
+                                    isSearching = false
+                                }
+                            }
+                        },
+                        enabled = !isSearching,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = PlateGreen
+                        )
+                    ) {
+                        Text(if (isSearching) "Consultando..." else "Consultar placa")
+                    }
+
+                    if (message.isNotBlank()) {
+                        Text(
+                            text = message,
+                            color = if (vehicle == null && searched) {
+                                Color(0xFFB3261E)
+                            } else {
+                                PlateGreen
+                            },
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     }
                 }
-            },
-            enabled = !isSearching,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = PlateGreen
-            )
-        ) {
-            Text(if (isSearching) "Consultando..." else "Consultar")
-        }
+            }
 
-        if (message.isNotBlank()) {
-            Text(
-                text = message,
-                color = PlateGreen
-            )
-        }
+            if (searched && vehicle != null) {
+                VehicleConsultationCard(vehicle = vehicle!!)
+            }
 
-        if (searched && vehicle != null) {
-            VehicleConsultationCard(vehicle = vehicle!!)
-        }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        TextButton(onClick = onBack) {
-            Text("Voltar", color = PlateGreen)
+            TextButton(
+                onClick = onBack,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Voltar à portaria", color = PlateGreen)
+            }
         }
     }
 }
@@ -157,24 +192,23 @@ private fun VehicleConsultationCard(vehicle: VehicleEntity) {
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 3.dp
-        )
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
+                text = "Dados do veículo",
+                color = PlateGreen,
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
                 text = vehicle.plate,
                 color = PlateGreen,
                 style = MaterialTheme.typography.headlineSmall
             )
-
             Text("Responsável: ${vehicle.ownerName}")
             Text("Modelo: ${vehicle.model}")
             Text("Cor: ${vehicle.color}")
