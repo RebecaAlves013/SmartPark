@@ -164,7 +164,7 @@ fun SmartParkNavigation(repository: VehicleRepository) {
                 currentScreen = "admin_home"
             },
             onRegisterVehicle = {
-                currentScreen = "admin_vehicles"
+                currentScreen = "admin_register_vehicle"
             },
             isAdmin = true
         )
