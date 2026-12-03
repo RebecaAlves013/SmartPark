@@ -271,7 +271,7 @@ fun AdminDashboardScreen(
             OutlinedButton(
                 onClick = onBack,
                 modifier = Modifier.fillMaxWidth(),
-                colors = androidx.compose.material3.OutlinedButtonDefaults.outlinedButtonColors(
+                colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
                     contentColor = AdminGreen
                 )
             ) {
